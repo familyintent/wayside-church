@@ -76,9 +76,9 @@ function formatDateLabel(parts: { year: number; month: number; day: number }) {
   }).format(date);
 }
 
-export function getNextSundayDate() {
+export function getNextSundayDate(date = new Date()) {
   const timeZone = site.calendar.sunday.timezone || "America/New_York";
-  const now = getZonedDateParts(new Date(), timeZone);
+  const now = getZonedDateParts(date, timeZone);
   const targetDay = dayIndexes[site.service.primary.day] ?? dayIndexes.Sunday;
   const today = dayIndexes[now.weekday] ?? dayIndexes.Sunday;
   let daysUntil = (targetDay - today + 7) % 7;

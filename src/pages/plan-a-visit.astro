@@ -9,6 +9,9 @@ import { site } from "../lib/content";
 import { imageSize, imageSizesFor, imageSrcset } from "../lib/images";
 import { withBase } from "../lib/paths";
 import { getFaqPageSchema } from "../lib/schema";
+import { getUpcomingSundayException } from "../lib/sunday-exceptions";
+
+const sundayException = getUpcomingSundayException();
 
 const visit = site.planVisit;
 const visitSchemas = [getFaqPageSchema(visit.faq)];
@@ -22,7 +25,7 @@ const charltonImageSrcset = imageSrcset(site.images.charlton);
       <div>
         <p class="eyebrow">{visit.eyebrow}</p>
         <h1>{visit.title}</h1>
-        <p>{visit.intro}</p>
+        <p>{sundayException?.notice ?? visit.intro}</p>
         <div class="page-hero__actions">
           <ButtonLink href="#visit-calendar">Save to Calendar</ButtonLink>
           <ButtonLink href="/directions/" variant="secondary">Directions</ButtonLink>
@@ -31,9 +34,9 @@ const charltonImageSrcset = imageSrcset(site.images.charlton);
 
       <div class="plan-visit-card" aria-label="Sunday gathering details">
         <span><SundayDate /></span>
-        <strong>{site.service.primary.time}</strong>
-        <p>{site.service.primary.label}</p>
-        <small>{site.service.coffee.label} at {site.service.coffee.time}</small>
+        <strong>{sundayException?.time ?? site.service.primary.time}</strong>
+        <p>{sundayException?.name ?? site.service.primary.label}</p>
+        {!sundayException && <small>{site.service.coffee.label} at {site.service.coffee.time}</small>}
       </div>
     </div>
   </section>
@@ -46,7 +49,7 @@ const charltonImageSrcset = imageSrcset(site.images.charlton);
 
   <section class="section section--muted">
     <div class="shell plan-basics">
-      <SectionIntro eyebrow={visit.arrival.eyebrow} title={visit.arrival.title}>
+      <SectionIntro eyebrow={sundayException ? "Regular Sundays" : visit.arrival.eyebrow} title={visit.arrival.title}>
         <p>{visit.intro}</p>
       </SectionIntro>
 
