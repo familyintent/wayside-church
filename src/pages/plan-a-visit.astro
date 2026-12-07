@@ -28,7 +28,8 @@ const charltonImageSrcset = imageSrcset(site.images.charlton);
         <p>{sundayException?.notice ?? visit.intro}</p>
         <div class="page-hero__actions">
           <ButtonLink href="#visit-calendar">Save to Calendar</ButtonLink>
-          <ButtonLink href="/directions/" variant="secondary">Directions</ButtonLink>
+          {sundayException && <ButtonLink href={sundayException.page} variant="secondary">Fellowship of Joy Details</ButtonLink>}
+          <ButtonLink href="/directions/" variant={sundayException ? "text" : "secondary"}>Directions</ButtonLink>
         </div>
       </div>
 
