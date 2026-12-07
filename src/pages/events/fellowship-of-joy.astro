@@ -1,0 +1,50 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ButtonLink from "../../components/ButtonLink.astro";
+import CalendarActions from "../../components/CalendarActions.astro";
+import SectionIntro from "../../components/SectionIntro.astro";
+import { site } from "../../lib/content";
+import { withBase } from "../../lib/paths";
+import { getUpcomingSundayException } from "../../lib/sunday-exceptions";
+
+const event = getUpcomingSundayException();
+if (!event) return Astro.redirect(withBase("/events/"), 302);
+---
+
+<BaseLayout
+  title="Fellowship of Joy | Christmas at Wayside"
+  description="Wayside Church’s Fellowship of Joy Christmas gathering is Sunday, December 13, 2026, from 9:00 to 11:30 a.m. in Charlton, Massachusetts."
+  image={site.images.community}
+>
+  <section class="page-hero page-hero--center" aria-labelledby="fellowship-title">
+    <div class="shell page-hero__inner">
+      <p class="eyebrow">Christmas at Wayside</p>
+      <h1 id="fellowship-title">{event.name}</h1>
+      <p><strong><time datetime={event.date}>Sunday, December 13</time> · {event.time}</strong></p>
+      <p>{event.notice}</p>
+      <div class="page-hero__actions">
+        <ButtonLink href="#save-fellowship">Save to Calendar</ButtonLink>
+        <ButtonLink href={site.links.maps} variant="text">Get Directions</ButtonLink>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="shell split">
+      <SectionIntro eyebrow="What to expect" title="Christmas around the tables">
+        <p>We’ll gather around tables to celebrate Jesus’ birth. In the spirit of Acts 2:42, we’ll open Scripture, sing, pray for one another, break bread, and enjoy time together.</p>
+      </SectionIntro>
+      <div class="quiet-box">
+        <h2>Where we’ll gather</h2>
+        <p>{site.church.name}<br />{site.contact.addressLine1}<br />{site.contact.cityStateZip}</p>
+        <ButtonLink href={site.links.maps} variant="secondary">Get Directions</ButtonLink>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--muted">
+    <div class="shell">
+      <CalendarActions id="save-fellowship" />
+    </div>
+  </section>
+</BaseLayout>

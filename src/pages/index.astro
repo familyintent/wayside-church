@@ -62,7 +62,7 @@ const heroPreload = {
         </>
       )}
       <div class="service-strip__actions">
-        <ButtonLink href={sundayException ? "/events/#save-sunday" : "/sunday-worship/"} variant="secondary">{sundayException ? "Save to Calendar" : "Sunday Details"}</ButtonLink>
+        <ButtonLink href={sundayException?.page ?? "/sunday-worship/"} variant="secondary">{sundayException ? "Fellowship of Joy Details" : "Sunday Details"}</ButtonLink>
         <ButtonLink href="/plan-a-visit/" variant="text">Plan a Visit</ButtonLink>
       </div>
     </div>
