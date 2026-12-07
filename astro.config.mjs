@@ -102,5 +102,8 @@ export default defineConfig({
   site: "https://wayside.church",
   base: "/",
   output: "static",
-  integrations: [sitemap({ serialize: getSitemapItem })],
+  integrations: [sitemap({
+    filter: (url) => new URL(url).pathname !== "/events/fellowship-of-joy/",
+    serialize: getSitemapItem,
+  })],
 });

@@ -4,17 +4,19 @@ import ButtonLink from "../../components/ButtonLink.astro";
 import CalendarActions from "../../components/CalendarActions.astro";
 import SectionIntro from "../../components/SectionIntro.astro";
 import { site } from "../../lib/content";
-import { withBase } from "../../lib/paths";
+import { absoluteUrl, withBase } from "../../lib/paths";
 import { getUpcomingSundayException } from "../../lib/sunday-exceptions";
 
 const event = getUpcomingSundayException();
-if (!event) return Astro.redirect(withBase("/events/"), 302);
+const eventsPath = withBase("/events/");
 ---
 
+{event ? (
 <BaseLayout
   title="Fellowship of Joy | Christmas at Wayside"
   description="Wayside Church’s Fellowship of Joy Christmas gathering is Sunday, December 13, 2026, from 9:00 to 11:30 a.m. in Charlton, Massachusetts."
   image={site.images.community}
+  robots="noindex, follow"
 >
   <section class="page-hero page-hero--center" aria-labelledby="fellowship-title">
     <div class="shell page-hero__inner">
@@ -48,3 +50,16 @@ if (!event) return Astro.redirect(withBase("/events/"), 302);
     </div>
   </section>
 </BaseLayout>
+) : (
+  <html lang="en">
+    <head>
+      <meta charset="utf-8" />
+      <title>Wayside Church Events</title>
+      <meta name="description" content="This gathering has ended. See what’s coming up at Wayside Church." />
+      <meta name="robots" content="noindex, follow" />
+      <link rel="canonical" href={absoluteUrl("/events/", site.meta.siteUrl)} />
+      <meta http-equiv="refresh" content={`0; url=${eventsPath}`} />
+    </head>
+    <body><p>This gathering has ended. <a href={eventsPath}>View Wayside Church events.</a></p></body>
+  </html>
+)}
