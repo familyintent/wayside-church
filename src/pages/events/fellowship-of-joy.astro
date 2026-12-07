@@ -9,13 +9,17 @@ import { getUpcomingSundayException } from "../../lib/sunday-exceptions";
 
 const event = getUpcomingSundayException();
 const eventsPath = withBase("/events/");
+const invitation = "/images/fellowship-of-joy-invitation-2026.webp";
 ---
 
 {event ? (
 <BaseLayout
   title="Fellowship of Joy | Christmas at Wayside"
   description="Wayside Church’s Fellowship of Joy Christmas gathering is Sunday, December 13, 2026, from 9:00 to 11:30 a.m. in Charlton, Massachusetts."
-  image={site.images.community}
+  image={invitation}
+  imageAlt="Fellowship of Joy Christmas invitation"
+  imageWidth={1200}
+  imageHeight={675}
   robots="noindex, follow"
 >
   <section class="page-hero page-hero--center" aria-labelledby="fellowship-title">
@@ -28,6 +32,7 @@ const eventsPath = withBase("/events/");
         <ButtonLink href="#save-fellowship">Save to Calendar</ButtonLink>
         <ButtonLink href={site.links.maps} variant="text">Get Directions</ButtonLink>
       </div>
+      <img class="fellowship-invitation" src={withBase(invitation)} width="1200" height="675" alt="Gold Fellowship of Joy invitation: Sunday the 13th, with a served breakfast, fellowship, Scripture, and prayer." decoding="async" />
     </div>
   </section>
 
@@ -40,6 +45,22 @@ const eventsPath = withBase("/events/");
         <h2>Where we’ll gather</h2>
         <p>{site.church.name}<br />{site.contact.addressLine1}<br />{site.contact.cityStateZip}</p>
         <ButtonLink href={site.links.maps} variant="secondary">Get Directions</ButtonLink>
+      </div>
+    </div>
+  </section>
+
+  <section class="section fellowship-photos" aria-labelledby="fellowship-photos-title">
+    <div class="shell">
+      <h2 id="fellowship-photos-title">A glimpse of Wayside</h2>
+      <div class="split">
+        <figure class="image-panel">
+          <img src={withBase("/images/wayside-community-700.webp")} width="700" height="928" alt="People sharing a meal around a long table at Wayside Church" loading="lazy" decoding="async" />
+          <figcaption>Sharing a meal together at Wayside.</figcaption>
+        </figure>
+        <figure class="image-panel">
+          <img src={withBase("/images/wayside-history-repair-exterior.webp")} width="620" height="630" alt="Historic photograph of the Wayside church building" loading="lazy" decoding="async" />
+          <figcaption>The church building, from the Wayside archives.</figcaption>
+        </figure>
       </div>
     </div>
   </section>
