@@ -2927,3 +2927,16 @@ summary:focus-visible {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* Fellowship of Joy: temporary event imagery */
+.fellowship-invitation {
+  width: min(100%, 760px);
+  height: auto;
+  margin: 2rem auto 0;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.fellowship-photos .image-panel figcaption {
+  padding: 0 1rem 1rem;
+}
