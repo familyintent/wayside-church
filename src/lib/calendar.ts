@@ -1,5 +1,6 @@
 import { site } from "./content";
 import { absoluteUrl } from "./paths";
+import { fellowshipOfJoy } from "./sunday-exceptions";
 
 type MinistryWithEvent = {
   id?: string;
@@ -111,8 +112,23 @@ export function getGoogleCalendarUrl(event: CalendarEvent) {
     details: `${event.description}\n\n${event.location}`,
     location: event.location,
     ctz: event.timezone,
-    recur: event.recurrenceRule,
+    ...(event.recurrenceRule ? { recur: event.recurrenceRule } : {}),
   }).toString()}`;
+}
+
+export function getFellowshipOfJoyCalendarEvent(): CalendarEvent {
+  return {
+    id: fellowshipOfJoy.id,
+    title: `${fellowshipOfJoy.name} at ${site.church.name}`,
+    description: fellowshipOfJoy.notice,
+    startLocal: fellowshipOfJoy.startUtc,
+    endLocal: fellowshipOfJoy.endUtc,
+    timezone: site.calendar.sunday.timezone || "America/New_York",
+    recurrenceRule: "",
+    location: eventLocation(),
+    url: absoluteUrl("/events/", site.meta.siteUrl),
+    uid: `${fellowshipOfJoy.id}@wayside.church`,
+  };
 }
 
 export function getSundayCalendarEvent(): CalendarEvent {
@@ -156,6 +172,7 @@ export function getMinistryCalendarEvent(ministry: MinistryWithEvent, pagePath =
 }
 
 export function buildIcsCalendar(event: CalendarEvent) {
+  const useUtc = event.startLocal.endsWith("Z") && event.endLocal.endsWith("Z");
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
@@ -164,30 +181,32 @@ export function buildIcsCalendar(event: CalendarEvent) {
     "METHOD:PUBLISH",
     calendarLine("X-WR-CALNAME", escapeIcsText(event.title)),
     calendarLine("X-WR-TIMEZONE", event.timezone),
-    "BEGIN:VTIMEZONE",
-    calendarLine("TZID", event.timezone),
-    calendarLine("X-LIC-LOCATION", event.timezone),
-    "BEGIN:DAYLIGHT",
-    "TZOFFSETFROM:-0500",
-    "TZOFFSETTO:-0400",
-    "TZNAME:EDT",
-    "DTSTART:19700308T020000",
-    "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU",
-    "END:DAYLIGHT",
-    "BEGIN:STANDARD",
-    "TZOFFSETFROM:-0400",
-    "TZOFFSETTO:-0500",
-    "TZNAME:EST",
-    "DTSTART:19701101T020000",
-    "RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU",
-    "END:STANDARD",
-    "END:VTIMEZONE",
+    ...(!useUtc ? [
+      "BEGIN:VTIMEZONE",
+      calendarLine("TZID", event.timezone),
+      calendarLine("X-LIC-LOCATION", event.timezone),
+      "BEGIN:DAYLIGHT",
+      "TZOFFSETFROM:-0500",
+      "TZOFFSETTO:-0400",
+      "TZNAME:EDT",
+      "DTSTART:19700308T020000",
+      "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU",
+      "END:DAYLIGHT",
+      "BEGIN:STANDARD",
+      "TZOFFSETFROM:-0400",
+      "TZOFFSETTO:-0500",
+      "TZNAME:EST",
+      "DTSTART:19701101T020000",
+      "RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU",
+      "END:STANDARD",
+      "END:VTIMEZONE",
+    ] : []),
     "BEGIN:VEVENT",
     calendarLine("UID", event.uid),
     calendarLine("DTSTAMP", formatUtcStamp(new Date())),
-    calendarLine(`DTSTART;TZID=${event.timezone}`, event.startLocal),
-    calendarLine(`DTEND;TZID=${event.timezone}`, event.endLocal),
-    event.recurrenceRule,
+    calendarLine(useUtc ? "DTSTART" : `DTSTART;TZID=${event.timezone}`, event.startLocal),
+    calendarLine(useUtc ? "DTEND" : `DTEND;TZID=${event.timezone}`, event.endLocal),
+    ...(event.recurrenceRule ? [event.recurrenceRule] : []),
     calendarLine("SUMMARY", escapeIcsText(event.title)),
     calendarLine("LOCATION", escapeIcsText(event.location)),
     calendarLine("DESCRIPTION", escapeIcsText(event.description)),

@@ -12,6 +12,9 @@ import { imageSize, imageSizesFor, imageSrcset } from "../lib/images";
 import { withBase } from "../lib/paths";
 import { getTeachingVideoSchemas } from "../lib/schema";
 import { getLatestTeaching } from "../lib/youtube";
+import { getUpcomingSundayException } from "../lib/sunday-exceptions";
+
+const sundayException = getUpcomingSundayException();
 
 const latestTeaching = await getLatestTeaching(site.youtube);
 const homeSchemas = latestTeaching ? getTeachingVideoSchemas([latestTeaching], "/") : [];
@@ -48,12 +51,18 @@ const heroPreload = {
     <div class="shell service-strip__grid">
       <div>
         <p class="eyebrow">This Sunday, <SundayDate weekday={false} /></p>
-        <h2>{site.service.primary.label}</h2>
+        <h2>{sundayException?.name ?? site.service.primary.label}</h2>
       </div>
-      <p><strong>{site.service.primary.day} at {site.service.primary.time}</strong><br />{site.service.primary.summary}</p>
-      <p><strong>{site.service.coffee.label}: {site.service.coffee.time}</strong><br />{site.service.coffee.summary}</p>
+      {sundayException ? (
+        <p><strong>{sundayException.time}</strong><br />{sundayException.notice}</p>
+      ) : (
+        <>
+          <p><strong>{site.service.primary.day} at {site.service.primary.time}</strong><br />{site.service.primary.summary}</p>
+          <p><strong>{site.service.coffee.label}: {site.service.coffee.time}</strong><br />{site.service.coffee.summary}</p>
+        </>
+      )}
       <div class="service-strip__actions">
-        <ButtonLink href="/sunday-worship/" variant="secondary">Sunday Details</ButtonLink>
+        <ButtonLink href={sundayException ? "/events/#save-sunday" : "/sunday-worship/"} variant="secondary">{sundayException ? "Save to Calendar" : "Sunday Details"}</ButtonLink>
         <ButtonLink href="/plan-a-visit/" variant="text">Plan a Visit</ButtonLink>
       </div>
     </div>

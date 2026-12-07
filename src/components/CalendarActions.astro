@@ -1,7 +1,8 @@
 ---
 import { site } from "../lib/content";
-import { getGoogleCalendarUrl, getSundayCalendarEvent } from "../lib/calendar";
+import { getFellowshipOfJoyCalendarEvent, getGoogleCalendarUrl, getSundayCalendarEvent } from "../lib/calendar";
 import { withBase } from "../lib/paths";
+import { getUpcomingSundayException } from "../lib/sunday-exceptions";
 
 type Props = {
   id?: string;
@@ -15,27 +16,29 @@ const {
   title = "Put Wayside on your calendar.",
 } = Astro.props;
 
-const sundayEvent = getSundayCalendarEvent();
+const sundayException = getUpcomingSundayException();
+const sundayEvent = sundayException ? getFellowshipOfJoyCalendarEvent() : getSundayCalendarEvent();
 const event = site.calendar.sunday;
 const googleCalendarUrl = getGoogleCalendarUrl(sundayEvent);
-const icsUrl = withBase(event.ics);
+const icsUrl = withBase(sundayException?.ics ?? event.ics);
+const icsFilename = `${sundayEvent.id}.ics`;
 ---
 
 <div class="calendar-actions" id={id}>
   <div class="calendar-actions__copy">
     <p class="eyebrow">{eyebrow}</p>
-    <h2>{title}</h2>
-    <p>{event.description} The address is included so Sunday is easy to find when the morning comes.</p>
+    <h2>{sundayException ? `Add ${sundayException.name} to your calendar.` : title}</h2>
+    <p>{sundayException ? `Sunday, December 13 only, ${sundayException.time}` : event.description} The address is included so Sunday is easy to find when the morning comes.</p>
   </div>
 
   <div class="calendar-actions__links" aria-label="Calendar, contact, and direction links">
     <a class="button button--primary" href={googleCalendarUrl} target="_blank" rel="noopener noreferrer">
       Google / Gmail
     </a>
-    <a class="button button--secondary" href={icsUrl} download="wayside-sunday-worship.ics">
+    <a class="button button--secondary" href={icsUrl} download={icsFilename}>
       Apple / iPhone
     </a>
-    <a class="button button--secondary" href={icsUrl} download="wayside-sunday-worship.ics">
+    <a class="button button--secondary" href={icsUrl} download={icsFilename}>
       Outlook
     </a>
     <a class="button button--secondary" href={withBase("/wayside-church.vcf")} download="wayside-church.vcf">
