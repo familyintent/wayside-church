@@ -8,19 +8,25 @@ import { site } from "../lib/content";
 import { imageSize, imageSizesFor, imageSrcset } from "../lib/images";
 import { withBase } from "../lib/paths";
 import { getFaqPageSchema, getSundayWorshipEventSchema } from "../lib/schema";
+import { getUpcomingSundayException } from "../lib/sunday-exceptions";
+
+const sundayException = getUpcomingSundayException();
 
 const sunday = site.sundayPage;
 const communityImageSize = imageSize(site.images.community);
 const communityImageSrcset = imageSrcset(site.images.community);
-const sundaySchemas = [getSundayWorshipEventSchema("/sunday-worship/"), getFaqPageSchema(sunday.faq)];
+const faq = sunday.faq.map((item) => sundayException && item.question === "What time is the Sunday Worship Gathering at Wayside Church?"
+  ? { ...item, answer: sundayException.notice }
+  : item);
+const sundaySchemas = [getSundayWorshipEventSchema("/sunday-worship/"), getFaqPageSchema(faq)];
 ---
 
-<BaseLayout title={sunday.metaTitle} description={sunday.metaDescription} image={site.images.community} imageAlt="Wayside Church family sharing a meal together in Charlton, Massachusetts" extraSchemas={sundaySchemas}>
+<BaseLayout title={sunday.metaTitle} description={sundayException?.notice ?? sunday.metaDescription} image={site.images.community} imageAlt="Wayside Church family sharing a meal together in Charlton, Massachusetts" extraSchemas={sundaySchemas}>
   <section class="page-hero sunday-hero">
     <div class="shell page-hero__inner">
       <p class="eyebrow">{sunday.eyebrow}</p>
-      <h1>{sunday.title}</h1>
-      <p>{sunday.intro}</p>
+      <h1>{sundayException?.name ?? sunday.title}</h1>
+      <p>{sundayException?.notice ?? sunday.intro}</p>
       <div class="page-hero__actions">
         <ButtonLink href={sunday.primaryCta.href}>{sunday.primaryCta.label}</ButtonLink>
         <ButtonLink href={sunday.secondaryCta.href} variant="secondary">{sunday.secondaryCta.label}</ButtonLink>
@@ -32,10 +38,19 @@ const sundaySchemas = [getSundayWorshipEventSchema("/sunday-worship/"), getFaqPa
     <div class="shell service-strip__grid">
       <div>
         <p class="eyebrow">This Sunday, <SundayDate weekday={false} /></p>
-        <h2>{site.service.primary.label}</h2>
+        <h2>{sundayException?.name ?? site.service.primary.label}</h2>
       </div>
-      <p><strong>{site.service.primary.day} at {site.service.primary.time}</strong><br />{site.service.primary.summary}</p>
-      <p><strong>{site.service.coffee.label}: {site.service.coffee.time}</strong><br />{site.service.coffee.summary}</p>
+      {sundayException ? (
+        <>
+          <p><strong>{sundayException.time}</strong><br />{sundayException.notice} <a href={withBase(sundayException.page)}>Event details</a></p>
+          <p><strong>{site.contact.addressLine1}</strong><br />{site.contact.cityStateZip}</p>
+        </>
+      ) : (
+        <>
+          <p><strong>{site.service.primary.day} at {site.service.primary.time}</strong><br />{site.service.primary.summary}</p>
+          <p><strong>{site.service.coffee.label}: {site.service.coffee.time}</strong><br />{site.service.coffee.summary}</p>
+        </>
+      )}
       <ButtonLink href={site.links.maps} variant="secondary">Get Directions</ButtonLink>
     </div>
   </section>
@@ -43,7 +58,7 @@ const sundaySchemas = [getSundayWorshipEventSchema("/sunday-worship/"), getFaqPa
   <section class="section">
     <div class="shell split">
       <div>
-        <SectionIntro eyebrow={sunday.rhythm.eyebrow} title={sunday.rhythm.title}>
+        <SectionIntro eyebrow={sundayException ? "Regular Sundays" : sunday.rhythm.eyebrow} title={sunday.rhythm.title}>
           <p>{sunday.rhythm.body}</p>
         </SectionIntro>
 
@@ -96,7 +111,7 @@ const sundaySchemas = [getSundayWorshipEventSchema("/sunday-worship/"), getFaqPa
       </div>
 
       <div class="belief-accordion">
-        {sunday.faq.map((item, index) => (
+        {faq.map((item, index) => (
           <details class="belief-item" open={index === 0}>
             <summary>
               <span>{item.question}</span>
@@ -117,7 +132,7 @@ const sundaySchemas = [getSundayWorshipEventSchema("/sunday-worship/"), getFaqPa
   <section class="visit-band">
     <div class="shell visit-band__inner">
       <div>
-        <p class="eyebrow">Come worship with us</p>
+        <p class="eyebrow">{sundayException ? "Regular Sundays" : "Come worship with us"}</p>
         <h2>{site.service.primary.day}s at {site.service.primary.time}</h2>
         <p>{site.contact.addressLine1}, {site.contact.cityStateZip}</p>
       </div>
