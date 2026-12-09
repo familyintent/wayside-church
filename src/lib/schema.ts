@@ -1,5 +1,6 @@
 import { site } from "./content";
 import { absoluteUrl } from "./paths";
+import { getUpcomingSundayException } from "./sunday-exceptions";
 
 type FaqItem = {
   question: string;
@@ -138,8 +139,7 @@ function timeToMinutes(value: string) {
   return (hours || 0) * 60 + (minutes || 0);
 }
 
-function getNextOccurrence(day: string, startTime: string, endTime: string) {
-  const now = new Date();
+function getNextOccurrence(day: string, startTime: string, endTime: string, now = new Date()) {
   const timeZone = site.calendar.sunday.timezone || "America/New_York";
   const nowParts = getZonedDateParts(now, timeZone);
   const targetDay = dayIndexes[day] ?? 0;
@@ -184,7 +184,11 @@ export function getFaqPageSchema(items: FaqItem[]) {
 }
 
 export function getSundayWorshipEventSchema(pagePath = "/sunday-worship/") {
-  const occurrence = getNextOccurrence("Sunday", "10:00", "11:30");
+  const now = new Date();
+  const occurrence = getNextOccurrence(
+    "Sunday", "10:00", "11:30",
+    getUpcomingSundayException(now) ? new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000) : now,
+  );
   const eventUrl = absoluteUrl(pagePath, site.meta.siteUrl);
 
   return {
