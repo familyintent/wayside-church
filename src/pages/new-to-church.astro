@@ -5,7 +5,11 @@ import CalendarActions from "../components/CalendarActions.astro";
 import SectionIntro from "../components/SectionIntro.astro";
 import SundayDate from "../components/SundayDate.astro";
 import { site } from "../lib/content";
+import { withBase } from "../lib/paths";
 import { getFaqPageSchema } from "../lib/schema";
+import { getUpcomingSundayException } from "../lib/sunday-exceptions";
+
+const sundayException = getUpcomingSundayException();
 
 const newToChurch = site.newToChurchPage;
 const schemas = [getFaqPageSchema(newToChurch.questions.items)];
@@ -28,10 +32,14 @@ const schemas = [getFaqPageSchema(newToChurch.questions.items)];
     <div class="shell service-strip__grid">
       <div>
         <p class="eyebrow">This Sunday, <SundayDate weekday={false} /></p>
-        <h2>{site.service.primary.label}</h2>
+        <h2>{sundayException?.name ?? site.service.primary.label}</h2>
       </div>
-      <p><strong>{site.service.primary.day} at {site.service.primary.time}</strong><br />{site.service.primary.summary}</p>
-      <p><strong>{site.service.coffee.label}: {site.service.coffee.time}</strong><br />{site.service.coffee.summary}</p>
+      {sundayException ? (
+        <p><strong>{sundayException.time}</strong><br />{sundayException.notice} <a href={withBase(sundayException.page)}>Event details</a></p>
+      ) : (
+        <p><strong>{site.service.primary.day} at {site.service.primary.time}</strong><br />{site.service.primary.summary}</p>
+      )}
+      {!sundayException && (<p><strong>{site.service.coffee.label}: {site.service.coffee.time}</strong><br />{site.service.coffee.summary}</p>)}
       <ButtonLink href="/directions/" variant="secondary">Get Directions</ButtonLink>
     </div>
   </section>
@@ -57,7 +65,7 @@ const schemas = [getFaqPageSchema(newToChurch.questions.items)];
   <section class="section section--muted">
     <div class="shell start-sunday__grid">
       <div>
-        <p class="eyebrow">{newToChurch.sunday.eyebrow}</p>
+        <p class="eyebrow">{sundayException ? "Regular Sundays" : newToChurch.sunday.eyebrow}</p>
         <h2>{newToChurch.sunday.title}</h2>
         <p>{newToChurch.sunday.body}</p>
       </div>
