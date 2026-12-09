@@ -10,11 +10,17 @@ import { site } from "../lib/content";
 import { imageSize, imageSizesFor, imageSrcset } from "../lib/images";
 import { withBase } from "../lib/paths";
 import { getFaqPageSchema } from "../lib/schema";
+import { getUpcomingSundayException } from "../lib/sunday-exceptions";
+
+const sundayException = getUpcomingSundayException();
 
 const directions = site.directionsPage;
 const charltonImageSize = imageSize(site.images.charlton);
 const charltonImageSrcset = imageSrcset(site.images.charlton);
-const directionsSchemas = [getFaqPageSchema(directions.faq)];
+const faq = directions.faq.map((item) => sundayException && item.question === "What time should I arrive?"
+  ? { ...item, answer: sundayException.notice }
+  : item);
+const directionsSchemas = [getFaqPageSchema(faq)];
 ---
 
 <BaseLayout title={directions.metaTitle} description={directions.metaDescription} image={site.images.charlton} imageAlt="Map of Charlton, Massachusetts near Wayside Church" extraSchemas={directionsSchemas}>
@@ -37,7 +43,11 @@ const directionsSchemas = [getFaqPageSchema(directions.faq)];
         <h2>{site.contact.addressLine1}</h2>
       </div>
       <p><strong>{site.contact.cityStateZip}</strong><br />{site.church.name} gathers in Charlton, Massachusetts.</p>
-      <p><strong><SundayDate /> at {site.service.primary.time}</strong><br />{site.service.coffee.label} begins at {site.service.coffee.time}.</p>
+      {sundayException ? (
+        <p><strong><SundayDate /> · {sundayException.name} · {sundayException.time}</strong><br />{sundayException.notice} <a href={withBase(sundayException.page)}>Event details</a></p>
+      ) : (
+        <p><strong><SundayDate /> at {site.service.primary.time}</strong><br />{site.service.coffee.label} begins at {site.service.coffee.time}.</p>
+      )}
       <ButtonLink href={site.links.maps} variant="secondary">Open in Maps</ButtonLink>
     </div>
   </section>
@@ -45,7 +55,7 @@ const directionsSchemas = [getFaqPageSchema(directions.faq)];
   <section class="section">
     <div class="shell split">
       <div>
-        <SectionIntro eyebrow={directions.arrival.eyebrow} title={directions.arrival.title}>
+        <SectionIntro eyebrow={sundayException ? "Regular Sundays" : directions.arrival.eyebrow} title={directions.arrival.title}>
           <p>{directions.arrival.body}</p>
         </SectionIntro>
 
@@ -102,7 +112,7 @@ const directionsSchemas = [getFaqPageSchema(directions.faq)];
       </div>
 
       <div class="belief-accordion">
-        {directions.faq.map((item, index) => (
+        {faq.map((item, index) => (
           <details class="belief-item" open={index === 0}>
             <summary>
               <span>{item.question}</span>
