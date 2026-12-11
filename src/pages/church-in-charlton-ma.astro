@@ -4,13 +4,19 @@ import ButtonLink from "../components/ButtonLink.astro";
 import CalendarActions from "../components/CalendarActions.astro";
 import ChurchContactBlock from "../components/ChurchContactBlock.astro";
 import SectionIntro from "../components/SectionIntro.astro";
+import SundayDate from "../components/SundayDate.astro";
 import { site } from "../lib/content";
 import { imageSize, imageSizesFor, imageSrcset } from "../lib/images";
 import { withBase } from "../lib/paths";
 import { getFaqPageSchema } from "../lib/schema";
+import { getUpcomingSundayException } from "../lib/sunday-exceptions";
 
 const local = site.localSeo;
-const localSchemas = [getFaqPageSchema(local.faq)];
+const sundayException = getUpcomingSundayException();
+const faq = local.faq.map((item) => sundayException && item.question === "What time is Sunday worship at Wayside Church?"
+  ? { ...item, answer: sundayException.notice }
+  : item);
+const localSchemas = [getFaqPageSchema(faq)];
 const communityImageSize = imageSize(site.images.community);
 const communityImageSrcset = imageSrcset(site.images.community);
 ---
@@ -31,11 +37,18 @@ const communityImageSrcset = imageSrcset(site.images.community);
   <section class="section">
     <div class="shell split">
       <div>
-        <SectionIntro eyebrow="Sunday in Charlton" title={`${site.service.primary.label} at ${site.service.primary.time}`}>
-          <p>{site.service.primary.summary}</p>
-          <p>{site.service.coffee.label} begins at {site.service.coffee.time}. {site.service.coffee.summary}</p>
+        {sundayException && <p class="eyebrow">This Sunday, <SundayDate weekday={false} /></p>}
+        <SectionIntro eyebrow={sundayException ? undefined : "Sunday in Charlton"} title={sundayException?.name ?? `${site.service.primary.label} at ${site.service.primary.time}`}>
+          {sundayException ? (
+            <p><strong>{sundayException.time}</strong><br />{sundayException.notice}</p>
+          ) : (
+            <>
+              <p>{site.service.primary.summary}</p>
+              <p>{site.service.coffee.label} begins at {site.service.coffee.time}. {site.service.coffee.summary}</p>
+            </>
+          )}
         </SectionIntro>
-        <ChurchContactBlock showName />
+        <ChurchContactBlock showName showService={!sundayException} />
         <div class="button-row">
           <ButtonLink href={site.links.maps}>Open in Maps</ButtonLink>
           <ButtonLink href="/contact/" variant="secondary">Contact Us</ButtonLink>
@@ -51,7 +64,7 @@ const communityImageSrcset = imageSrcset(site.images.community);
 
   <section class="section section--muted">
     <div class="shell plan-basics">
-      <SectionIntro eyebrow="Why visit Wayside?" title="A simple, welcoming church rhythm">
+      <SectionIntro eyebrow={sundayException ? "Regular Sundays" : "Why visit Wayside?"} title="A simple, welcoming church rhythm">
         <p>People looking for a church in Charlton often want the basics to be clear: when to arrive, where to go, what to expect, and whether they will be welcomed. Here is the simple version.</p>
       </SectionIntro>
 
@@ -77,7 +90,7 @@ const communityImageSrcset = imageSrcset(site.images.community);
         {local.nearby.items.map((item) => (
           <article>
             <h2>{item.name}</h2>
-            <p>{item.note}</p>
+            <p>{sundayException && item.note.includes(site.service.primary.time) ? `On regular Sundays, ${item.note.charAt(0).toLowerCase()}${item.note.slice(1)}` : item.note}</p>
           </article>
         ))}
       </div>
@@ -103,7 +116,7 @@ const communityImageSrcset = imageSrcset(site.images.community);
       </div>
 
       <div class="belief-accordion">
-        {local.faq.map((item, index) => (
+        {faq.map((item, index) => (
           <details class="belief-item" open={index === 0}>
             <summary>
               <span>{item.question}</span>
@@ -119,10 +132,10 @@ const communityImageSrcset = imageSrcset(site.images.community);
     <div class="shell visit-band__inner">
       <div>
         <p class="eyebrow">Come this Sunday</p>
-        <h2>Join Wayside Church in Charlton at 10:00 AM.</h2>
+        <h2>{sundayException ? `Join us for ${sundayException.name} at 9:00 a.m.` : `Join Wayside Church in Charlton at ${site.service.primary.time}.`}</h2>
         <p>{site.contact.addressLine1}, {site.contact.cityStateZip}</p>
       </div>
-      <ButtonLink href="/plan-a-visit/">Plan a Visit</ButtonLink>
+      <ButtonLink href={sundayException?.page ?? "/plan-a-visit/"}>{sundayException ? "Event Details" : "Plan a Visit"}</ButtonLink>
     </div>
   </section>
 </BaseLayout>
