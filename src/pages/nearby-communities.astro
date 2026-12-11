@@ -12,6 +12,7 @@ import { getUpcomingSundayException } from "../lib/sunday-exceptions";
 const sundayException = getUpcomingSundayException();
 
 const nearby = site.nearbyCommunitiesPage;
+const getSundayPlan = (plan: string) => sundayException ? `For Fellowship of Joy, arrive at 9:00 a.m. Use the directions below to plan your trip to Charlton.` : plan;
 const getTownId = (name: string) => `near-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")}`;
 const nearbyItemListSchema = {
   "@context": "https://schema.org",
@@ -23,7 +24,7 @@ const nearbyItemListSchema = {
     item: {
       "@type": "Place",
       name: `${town.name}, MA`,
-      description: `${town.body} ${town.sundayPlan}`,
+      description: `${town.body} ${getSundayPlan(town.sundayPlan)}`,
       url: absoluteUrl(`/nearby-communities/#${getTownId(town.name)}`, site.meta.siteUrl),
       potentialAction: {
         "@type": "ViewAction",
@@ -88,7 +89,7 @@ const nearbySchemas = [getFaqPageSchema(faq), nearbyItemListSchema];
             <p class="eyebrow">{town.label}</p>
             <h2>{town.name}, MA</h2>
             <p>{town.body}</p>
-            <p class="nearby-communities__plan"><strong>Sunday plan:</strong> {town.sundayPlan}</p>
+            <p class="nearby-communities__plan"><strong>Sunday plan:</strong> {getSundayPlan(town.sundayPlan)}</p>
             <p class="nearby-communities__note">{town.routeNote}</p>
             <ButtonLink href={town.directionsHref} variant="text">{town.directionsLabel}</ButtonLink>
           </article>
@@ -146,11 +147,11 @@ const nearbySchemas = [getFaqPageSchema(faq), nearbyItemListSchema];
     <div class="shell visit-band__inner">
       <div>
         <p class="eyebrow">Come and see</p>
-        <h2>Join us Sunday at {site.service.primary.time} in Charlton.</h2>
+        <h2>{sundayException ? `Join us for ${sundayException.name} at 9:00 a.m.` : `Join us Sunday at ${site.service.primary.time} in Charlton.`}</h2>
         <p>{site.contact.addressLine1}, {site.contact.cityStateZip}</p>
       </div>
       <div class="button-row">
-        <ButtonLink href="/plan-a-visit/">Plan a Visit</ButtonLink>
+        <ButtonLink href={sundayException?.page ?? "/plan-a-visit/"}>{sundayException ? "Event Details" : "Plan a Visit"}</ButtonLink>
         <ButtonLink href="/directions/" variant="secondary">Directions</ButtonLink>
       </div>
     </div>
